@@ -1,0 +1,230 @@
+{
+  "info": {
+    "name": "PayTabs Go Transaction Processing Engine",
+    "description": "Postman Collection for Assessment 2 — PayTabs Golang Transaction Processing Engine. Uses synthetic test-only seeded cards on http://localhost:8080.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "activeCard",
+      "value": "4123456789012345",
+      "type": "string"
+    },
+    {
+      "key": "blockedCard",
+      "value": "4123456789019999",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Get Card Balance (Active Card)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/card/balance/{{activeCard}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "card", "balance", "{{activeCard}}"]
+        }
+      }
+    },
+    {
+      "name": "2. Transaction - Withdrawal (SUCCESS - 00)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cardNumber\": \"4123456789012345\",\n  \"pin\": \"1234\",\n  \"type\": \"withdraw\",\n  \"amount\": 200\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transaction",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "transaction"]
+        }
+      }
+    },
+    {
+      "name": "3. Transaction - Top-up (SUCCESS - 00)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cardNumber\": \"4123456789012345\",\n  \"pin\": \"1234\",\n  \"type\": \"topup\",\n  \"amount\": 150\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transaction",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "transaction"]
+        }
+      }
+    },
+    {
+      "name": "4. Transaction - Invalid Card (FAILED - 05)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cardNumber\": \"9999999999999999\",\n  \"pin\": \"1234\",\n  \"type\": \"withdraw\",\n  \"amount\": 50\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transaction",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "transaction"]
+        }
+      }
+    },
+    {
+      "name": "5. Transaction - Invalid PIN (FAILED - 06)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cardNumber\": \"4123456789012345\",\n  \"pin\": \"0000\",\n  \"type\": \"withdraw\",\n  \"amount\": 50\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transaction",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "transaction"]
+        }
+      }
+    },
+    {
+      "name": "6. Transaction - Insufficient Balance (FAILED - 99)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cardNumber\": \"4123456789012345\",\n  \"pin\": \"1234\",\n  \"type\": \"withdraw\",\n  \"amount\": 5000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transaction",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "transaction"]
+        }
+      }
+    },
+    {
+      "name": "7. Transaction - Blocked Card (FAILED - 07)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cardNumber\": \"4123456789019999\",\n  \"pin\": \"5678\",\n  \"type\": \"withdraw\",\n  \"amount\": 50\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transaction",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "transaction"]
+        }
+      }
+    },
+    {
+      "name": "8. Transaction - Invalid Type (FAILED - 12)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cardNumber\": \"4123456789012345\",\n  \"pin\": \"1234\",\n  \"type\": \"transfer\",\n  \"amount\": 50\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transaction",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "transaction"]
+        }
+      }
+    },
+    {
+      "name": "9. Transaction - Zero Amount (FAILED - 13)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cardNumber\": \"4123456789012345\",\n  \"pin\": \"1234\",\n  \"type\": \"withdraw\",\n  \"amount\": 0\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transaction",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "transaction"]
+        }
+      }
+    },
+    {
+      "name": "10. Get Transaction History (Active Card)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/card/transactions/{{activeCard}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "card", "transactions", "{{activeCard}}"]
+        }
+      }
+    },
+    {
+      "name": "11. Get Balance - Unknown Card (FAILED - 05)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/card/balance/9999999999999999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "card", "balance", "9999999999999999"]
+        }
+      }
+    }
+  ]
+}

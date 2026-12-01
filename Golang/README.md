@@ -2,113 +2,126 @@
 
 ## 1. Project Overview
 
-A lightweight Go backend service that simulates a payment-switch transaction processing and authorization engine. It validates card existence, card status (`ACTIVE` / `BLOCKED`), SHA-256-hashed PINs, and transaction amounts; processes `withdraw` and `topup` requests atomically with mutex-protected in-memory state; and maintains per-card transaction history.
+A lightweight, standard-library-only Go backend service that simulates a payment-switch transaction processing and authorization engine. It manages payment cards in mutex-protected memory, verifies SHA-256-hashed PINs in constant time, executes `withdraw` and `topup` operations atomically, and records per-card transaction history.
 
 ## 2. Assessment Objective
 
-Implement a standalone backend transaction engine in Go using only the Go standard library that fulfills all PayTabs Golang assessment requirements:
+Fulfill Assessment 2 (**Assessment_Intern Golang**) of the PayTabs Internship Hiring 2027 round:
 
 | Requirement | Implementation |
 |---|---|
 | Standard-library REST API | `net/http`, `encoding/json`, `crypto/sha256`, `crypto/subtle`, `sync`, `time` |
-| In-memory card storage | `MemoryStore` backed by `map[string]models.Card` + `sync.RWMutex` |
+| In-memory card storage | `MemoryStore` backed by `map[string]models.Card` protected by `sync.RWMutex` |
 | Card fields | `cardNumber`, `cardHolder`, `PINHash` (`json:"-"`), `balance`, `status` (`ACTIVE` / `BLOCKED`) |
-| Transaction endpoint | `POST /api/transaction` (`withdraw` / `topup`) |
-| PIN security | SHA-256 hex digest comparison via `crypto/subtle.ConstantTimeCompare`; no plaintext PIN stored, logged, or returned |
-| Transaction history | Records `transactionId`, `cardNumber`, `type`, `amount`, `status`, `timestamp` for successes and card/auth/balance failures |
+| Transaction processing | `POST /api/transaction` supporting `withdraw` and `topup` |
+| PIN security | SHA-256 hex digest comparison only; no plaintext PIN stored, logged, or returned |
+| Mandatory response codes | `00` (Success), `05` (Invalid card), `06` (Invalid PIN), `99` (Insufficient balance), plus `07`, `10`–`13` |
+| Transaction history | Records `transactionId`, `cardNumber`, `type`, `amount`, `status`, `timestamp` |
 | Balance & history APIs | `GET /api/card/balance/{cardNumber}` and `GET /api/card/transactions/{cardNumber}` |
-| Mandatory response codes | `00` (Success), `05` (Invalid card), `06` (Invalid PIN), `99` (Insufficient balance), plus validation codes `07`, `10`, `11`, `12`, `13` |
 
 ## 3. Technology Stack
 
-- **Language:** Go `1.27.4`
-- **Dependencies:** Go standard library only (zero third-party modules)
-- **Testing:** Go standard `testing`, `net/http/httptest`, and `go vet`
+- **Language:** Go `1.27.4` (`go 1.27.4` in `go.mod`; standard library only, zero external dependencies)
+- **HTTP & Routing:** `net/http` (`http.ServeMux` with method+path patterns)
+- **Serialization:** `encoding/json` with strict `DisallowUnknownFields()` and `http.MaxBytesReader`
+- **Cryptography:** `crypto/sha256`, `crypto/subtle`, `crypto/rand`
+- **Concurrency:** `sync.RWMutex` in `storage.MemoryStore`
+- **Testing:** Go standard `testing` + `net/http/httptest` + `go vet`
 
-## 4. Project Structure
+## 4. Architecture and Folder Structure
+
+Request flow: `HTTP Client -> handlers (router / transaction_handler / card_handler) -> services (transaction_service / pin_service) -> storage (MemoryStore)`.
 
 ```text
 Golang/
 ├── cmd/
 │   └── server/
-│       └── main.go
+│       └── main.go                      # HTTP server startup, seed init, graceful shutdown
 ├── internal/
-│   ├── handlers/
-│   │   ├── card_handler.go
-│   │   ├── response.go
-│   │   ├── router.go
-│   │   └── transaction_handler.go
 │   ├── models/
-│   │   ├── card.go
-│   │   └── transaction.go
+│   │   ├── card.go                      # Card & CardBalanceResponse models
+│   │   └── transaction.go               # Transaction, request, and response DTOs
+│   ├── handlers/
+│   │   ├── card_handler.go              # Balance & transaction-history handlers
+│   │   ├── response.go                  # Strict JSON decode & JSON response helpers
+│   │   ├── router.go                    # Route registration (ServeMux)
+│   │   └── transaction_handler.go       # POST /api/transaction handler & card masking
 │   ├── services/
-│   │   ├── pin_service.go
-│   │   └── transaction_service.go
+│   │   ├── pin_service.go               # SHA-256 PIN hashing & constant-time verification
+│   │   └── transaction_service.go       # Validation, authorization, balance updates, history
 │   └── storage/
-│       └── memory_store.go
+│       └── memory_store.go              # Thread-safe map storage & seeded demo cards
 ├── tests/
-│   └── transaction_test.go
+│   └── transaction_test.go              # Unit, API, security, and concurrency tests
+├── docs/
+│   ├── screenshots/                     # API response screenshots folder
+│   ├── PayTabs-Golang-Transaction-Engine.postman_collection.json
+│   ├── api-testing.md                   # Live cURL execution report & actual responses
+│   └── test-results.md                  # Automated test & build verification report
+├── .gitignore
 ├── go.mod
 └── README.md
 ```
 
 ## 5. Prerequisites
 
-- **Go** `1.22+` (verified with `go1.27.4` for method+path `http.ServeMux` routing)
-- `curl` or Postman for manual API testing (optional)
+- **Go** `1.22` or later (verified on `go1.27.4 windows/amd64`; Go 1.22+ required for `POST /api/transaction` and `{cardNumber}` path parameters in `http.ServeMux`)
+- `curl` or **Postman** for manual API testing (optional)
 
-## 6. Installation Instructions
+## 6. Go Installation
 
-1. Clone the repository and navigate to the `Golang/` assessment folder:
-   ```bash
-   git clone <repository-url>
-   cd PayTabs-Internship-Assessment/Golang
-   ```
-2. Verify Go installation and module cleanliness:
-   ```bash
+If Go is not installed:
+1. Download the official installer for your OS from <https://go.dev/dl/> (this project was verified with `go1.27.4`).
+2. Verify installation in your terminal:
+   ```powershell
    go version
-   go mod verify
    ```
 
-## 7. Setup Instructions
+## 7. Module Setup
 
-No external database, environment file, or third-party package download is required. At server startup, `storage.DefaultSeedCards(services.HashPIN)` seeds the in-memory store with synthetic test-only demonstration cards (plaintext PINs are hashed immediately via SHA-256 and are never persisted or logged):
+Navigate to the `Golang/` folder and verify the module (no external dependencies or `go.sum` are required because only the Go standard library is used):
 
-| Card Number | Cardholder | Test PIN (test-only) | Initial Balance | Status |
-|---|---|---|---|---|
-| `4123456789012345` | John Doe | `1234` | `1000` | `ACTIVE` |
-| `4123456789019999` | Jane Smith | `5678` | `500` | `BLOCKED` |
-| `4123456789010000` | Alice Brown | `4321` | `100` | `ACTIVE` |
+```powershell
+cd Golang
+go mod verify
+```
 
-## 8. Execution Commands
+## 8. Execution Instructions
 
-Start the HTTP server (default port `8080`):
-```bash
+Start the server (default listening address `http://localhost:8080`):
+
+```powershell
 go run ./cmd/server
 ```
 
-Override the listening port using `PORT`:
-```bash
-# Linux / macOS
-PORT=9090 go run ./cmd/server
-```
+To use a custom port via `PORT`:
+
 ```powershell
 # Windows PowerShell
 $env:PORT="9090"; go run ./cmd/server
 ```
-
-Build the server binary (without keeping build artefacts in Git):
 ```bash
+# macOS / Linux
+PORT=9090 go run ./cmd/server
+```
+
+Build a standalone binary (ignored by `.gitignore`):
+
+```powershell
 go build ./cmd/server
 ```
 
-## 9. API Endpoints & Examples
+## 9. API Endpoint Reference
 
-### 1. `POST /api/transaction`
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/api/transaction` | Validate card/PIN/amount and execute `withdraw` or `topup` |
+| `GET` | `/api/card/balance/{cardNumber}` | Retrieve current balance and card status (`ACTIVE` / `BLOCKED`) |
+| `GET` | `/api/card/transactions/{cardNumber}` | Retrieve recorded `SUCCESS` and `FAILED` transactions for a card |
 
-Processes a `withdraw` or `topup` request for a card.
+## 10. Request and Response Examples
 
-**Request body:**
+### `POST /api/transaction` — Request
 ```json
 {
   "cardNumber": "4123456789012345",
@@ -118,90 +131,7 @@ Processes a `withdraw` or `topup` request for a card.
 }
 ```
 
-**Response Codes:**
-
-| Scenario | HTTP Status | `status` | `respCode` | `message` |
-|---|---|---|---|---|
-| Transaction processed | `200` | `SUCCESS` | `00` | *(omitted; returns `balance`)* |
-| Unknown card | `404` | `FAILED` | `05` | `Invalid card` |
-| Invalid PIN | `401` | `FAILED` | `06` | `Invalid PIN` |
-| Blocked card | `403` | `FAILED` | `07` | `Card is blocked` |
-| Missing required field | `400` | `FAILED` | `10` | `cardNumber is required` / `pin is required` / `type is required` |
-| Malformed JSON / unknown fields | `400` | `FAILED` | `11` | `Malformed JSON request` |
-| Invalid transaction type | `400` | `FAILED` | `12` | `Invalid transaction type; must be withdraw or topup` |
-| Non-positive / invalid amount | `400` | `FAILED` | `13` | `Amount must be greater than zero` |
-| Insufficient balance | `422` | `FAILED` | `99` | `Insufficient balance` |
-
-### 2. `GET /api/card/balance/{cardNumber}`
-
-Returns the current balance and status for an existing card, or `404` (`respCode: "05"`) if unknown.
-
-### 3. `GET /api/card/transactions/{cardNumber}`
-
-Returns recorded `SUCCESS` and `FAILED` transaction attempts for an existing card, or `404` (`respCode: "05"`) if unknown.
-
-### cURL Examples
-
-```bash
-# 1. Withdrawal (SUCCESS, respCode 00)
-curl -X POST http://localhost:8080/api/transaction \
-  -H "Content-Type: application/json" \
-  -d '{"cardNumber":"4123456789012345","pin":"1234","type":"withdraw","amount":200}'
-
-# 2. Top-up (SUCCESS, respCode 00)
-curl -X POST http://localhost:8080/api/transaction \
-  -H "Content-Type: application/json" \
-  -d '{"cardNumber":"4123456789012345","pin":"1234","type":"topup","amount":100}'
-
-# 3. Unknown card (FAILED, respCode 05)
-curl -X POST http://localhost:8080/api/transaction \
-  -H "Content-Type: application/json" \
-  -d '{"cardNumber":"9999999999999999","pin":"1234","type":"withdraw","amount":50}'
-
-# 4. Invalid PIN (FAILED, respCode 06)
-curl -X POST http://localhost:8080/api/transaction \
-  -H "Content-Type: application/json" \
-  -d '{"cardNumber":"4123456789012345","pin":"0000","type":"withdraw","amount":50}'
-
-# 5. Blocked card (FAILED, respCode 07)
-curl -X POST http://localhost:8080/api/transaction \
-  -H "Content-Type: application/json" \
-  -d '{"cardNumber":"4123456789019999","pin":"5678","type":"withdraw","amount":50}'
-
-# 6. Insufficient balance (FAILED, respCode 99)
-curl -X POST http://localhost:8080/api/transaction \
-  -H "Content-Type: application/json" \
-  -d '{"cardNumber":"4123456789012345","pin":"1234","type":"withdraw","amount":5000}'
-
-# 7. Check balance
-curl http://localhost:8080/api/card/balance/4123456789012345
-
-# 8. Check transaction history
-curl http://localhost:8080/api/card/transactions/4123456789012345
-```
-
-### Postman Instructions
-
-1. Create a Postman collection with base URL variable `baseUrl = http://localhost:8080`.
-2. Add `POST {{baseUrl}}/api/transaction` with header `Content-Type: application/json` and raw JSON body matching the examples above.
-3. Add `GET {{baseUrl}}/api/card/balance/4123456789012345` and `GET {{baseUrl}}/api/card/transactions/4123456789012345`.
-4. Exercise positive (`withdraw`, `topup`) and negative (`05`, `06`, `07`, `10`, `11`, `12`, `13`, `99`) scenarios and verify balances and transaction history update accurately.
-
-## 10. Testing Instructions
-
-Run automated tests, static analysis, and build verification from `Golang/`:
-
-```bash
-go test -v ./...
-go vet ./...
-go build ./cmd/server
-```
-
-## 11. Expected Outputs
-
-### Sample JSON Responses
-
-**Successful Withdrawal (`200 OK`):**
+### `POST /api/transaction` — Success (`200 OK`)
 ```json
 {
   "status": "SUCCESS",
@@ -210,7 +140,7 @@ go build ./cmd/server
 }
 ```
 
-**Insufficient Balance (`422 Unprocessable Entity`):**
+### `POST /api/transaction` — Failure (`422 Unprocessable Entity`)
 ```json
 {
   "status": "FAILED",
@@ -219,53 +149,113 @@ go build ./cmd/server
 }
 ```
 
-**Card Balance (`200 OK`):**
+### `GET /api/card/balance/{cardNumber}` — Success (`200 OK`)
 ```json
 {
   "cardNumber": "4123456789012345",
-  "balance": 800,
+  "balance": 950,
   "status": "ACTIVE"
 }
 ```
 
-**Transaction History (`200 OK`):**
+### `GET /api/card/transactions/{cardNumber}` — Success (`200 OK`)
 ```json
 {
   "cardNumber": "4123456789012345",
   "transactions": [
     {
-      "transactionId": "txn-a1b2c3d4e5f60718293a4b5c",
+      "transactionId": "txn-b53ff86896b3966dce3a01a0",
       "cardNumber": "4123456789012345",
       "type": "withdraw",
       "amount": 200,
       "status": "SUCCESS",
-      "timestamp": "2026-12-01T10:00:00Z"
+      "timestamp": "2026-12-01T21:35:19.7225915Z"
     }
   ]
 }
 ```
 
-### Automated Test Suite Output (Verified)
-`go test -v ./...` passes all test functions in `tests/transaction_test.go`:
-- `TestPINHashingAndVerification`
-- `TestTC01_ValidWithdrawal`
-- `TestTC02_ValidTopup`
-- `TestTC03_UnknownCard`
-- `TestTC04_IncorrectPIN`
-- `TestTC05_InsufficientBalance`
-- `TestTC06_BlockedCard`
-- `TestTC07_TC08_TC09_ValidationFailures` (`unsupported_transaction_type`, `zero_amount`, `negative_amount`, `missing_pin`)
-- `TestTC10_MalformedJSON`
-- `TestTC11_TC12_BalanceEndpoint`
-- `TestTC13_TransactionHistoryEndpoint`
-- `TestTC14_NoSecretsExposedInResponsesOrLogs`
-- `TestConcurrentWithdrawalsPreventDoubleSpend`
+## 11. Response Code Reference
 
-`go vet ./...` and `go build ./cmd/server` both exit with code `0`.
+| `respCode` | HTTP Status | `status` | Message / Meaning | Mandatory? |
+|---|---|---|---|---|
+| `00` | `200` | `SUCCESS` | Transaction approved & balance updated | Mandatory |
+| `05` | `404` | `FAILED` | `Invalid card` (unknown card number) | Mandatory |
+| `06` | `401` | `FAILED` | `Invalid PIN` (SHA-256 verification failed) | Mandatory |
+| `99` | `422` | `FAILED` | `Insufficient balance` | Mandatory |
+| `07` | `403` | `FAILED` | `Card is blocked` | Additional |
+| `10` | `400` | `FAILED` | `cardNumber is required` / `pin is required` / `type is required` / `Card number is required` | Additional |
+| `11` | `400` | `FAILED` | `Malformed JSON request` | Additional |
+| `12` | `400` | `FAILED` | `Invalid transaction type; must be withdraw or topup` | Additional |
+| `13` | `400` | `FAILED` | `Amount must be greater than zero` | Additional |
 
-## 12. Limitations and Security Notes (POC)
+## 12. Testing Instructions
 
-- **In-memory persistence:** All card balances and transaction histories live in memory and reset to the seeded defaults whenever the server restarts.
-- **Numeric representation:** Balances and amounts use `float64` for POC simplicity (with rounding to mitigate binary floating-point noise). Production payment systems should use integer minor units or arbitrary-precision decimal arithmetic.
-- **PIN hashing:** Uses unsalted SHA-256 as specified by the assessment, compared in constant time via `crypto/subtle.ConstantTimeCompare`. Production systems should use HSM-backed PIN blocks or salted key-derivation functions with rate limiting and lockout policies.
-- **Transaction logging scope:** Structurally valid transaction requests (including failures for unknown card, blocked card, invalid PIN, and insufficient balance) are recorded in the transaction log; malformed JSON or missing/invalid schema requests are rejected before creating a transaction record.
+Run the automated test suite, static analyzer, and build check from `Golang/`:
+
+```powershell
+go test -v ./...
+go vet ./...
+go build ./cmd/server
+```
+
+See [`docs/test-results.md`](./docs/test-results.md) for the complete observed test matrix and outputs.
+
+## 13. Postman and cURL Examples
+
+### Postman
+Import [`docs/PayTabs-Golang-Transaction-Engine.postman_collection.json`](./docs/PayTabs-Golang-Transaction-Engine.postman_collection.json) into Postman. The collection uses `baseUrl = http://localhost:8080` and includes all 11 positive and negative test requests.
+
+### cURL Examples
+```bash
+# 1. Get initial balance
+curl http://localhost:8080/api/card/balance/4123456789012345
+
+# 2. Withdrawal (SUCCESS, respCode 00)
+curl -X POST http://localhost:8080/api/transaction \
+  -H "Content-Type: application/json" \
+  -d '{"cardNumber":"4123456789012345","pin":"1234","type":"withdraw","amount":200}'
+
+# 3. Top-up (SUCCESS, respCode 00)
+curl -X POST http://localhost:8080/api/transaction \
+  -H "Content-Type: application/json" \
+  -d '{"cardNumber":"4123456789012345","pin":"1234","type":"topup","amount":150}'
+
+# 4. Invalid PIN (FAILED, respCode 06)
+curl -X POST http://localhost:8080/api/transaction \
+  -H "Content-Type: application/json" \
+  -d '{"cardNumber":"4123456789012345","pin":"0000","type":"withdraw","amount":50}'
+
+# 5. Invalid card (FAILED, respCode 05)
+curl -X POST http://localhost:8080/api/transaction \
+  -H "Content-Type: application/json" \
+  -d '{"cardNumber":"9999999999999999","pin":"1234","type":"withdraw","amount":50}'
+
+# 6. Insufficient balance (FAILED, respCode 99)
+curl -X POST http://localhost:8080/api/transaction \
+  -H "Content-Type: application/json" \
+  -d '{"cardNumber":"4123456789012345","pin":"1234","type":"withdraw","amount":5000}'
+
+# 7. Get transaction history
+curl http://localhost:8080/api/card/transactions/4123456789012345
+```
+
+Full live execution outputs and server logs are documented in [`docs/api-testing.md`](./docs/api-testing.md).
+
+## 14. Sample Demonstration Data
+
+At startup, `storage.DefaultSeedCards` populates the in-memory store with synthetic, test-only demonstration cards (plaintext PINs below are hashed with SHA-256 at startup and are never persisted or logged):
+
+| Card Number | Cardholder | Test PIN (test-only) | Initial Balance | Status |
+|---|---|---|---|---|
+| `4123456789012345` | John Doe | `1234` | `1000` | `ACTIVE` |
+| `4123456789019999` | Jane Smith | `5678` | `500` | `BLOCKED` |
+| `4123456789010000` | Alice Brown | `4321` | `100` | `ACTIVE` |
+
+## 15. Limitations
+
+- **In-memory persistence:** Card balances and transaction histories reset to the seeded defaults whenever the server restarts.
+- **Numeric representation:** Amounts and balances use `float64` with rounding (`roundAmount`) for POC simplicity rather than integer minor units or fixed-point decimals.
+- **Unsalted SHA-256 PIN hashing:** Implemented per assessment specification using `crypto/subtle.ConstantTimeCompare`; production systems should use HSM-backed PIN blocks or salted key-derivation functions with lockout controls.
+- **Transaction history scope:** Validly structured requests reaching card processing (successes and card/PIN/status/balance failures) are logged in transaction history; malformed JSON and missing/invalid schema inputs are rejected prior to transaction creation.
+- **GUI screenshots:** Live HTTP responses and server logs are recorded verbatim in [`docs/api-testing.md`](./docs/api-testing.md); Postman/desktop GUI screenshots can be placed in [`docs/screenshots/`](./docs/screenshots/) if captured manually.

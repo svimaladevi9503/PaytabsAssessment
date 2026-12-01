@@ -22,6 +22,9 @@ This repository consolidates all three technical assessments for the **PayTabs I
   - Project README (Setup, API Reference, cURL, Postman, Tests): [`Golang/README.md`](./Golang/README.md)
   - Entrypoint: [`Golang/cmd/server/main.go`](./Golang/cmd/server/main.go)
   - Automated Test Suite: [`Golang/tests/transaction_test.go`](./Golang/tests/transaction_test.go)
+  - Live API Testing Report: [`Golang/docs/api-testing.md`](./Golang/docs/api-testing.md)
+  - Automated Test & Build Results: [`Golang/docs/test-results.md`](./Golang/docs/test-results.md)
+  - Postman Collection: [`Golang/docs/PayTabs-Golang-Transaction-Engine.postman_collection.json`](./Golang/docs/PayTabs-Golang-Transaction-Engine.postman_collection.json)
 
 - **Assessment 3 — Infrastructure & DevOps**
   - Project README: [`Infra-DevOps/README.md`](./Infra-DevOps/README.md)

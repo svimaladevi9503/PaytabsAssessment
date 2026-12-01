@@ -1,0 +1,28 @@
+# Compiled binaries and build outputs
+server
+server.exe
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+dist/
+
+# Test and coverage outputs
+*.test
+*.out
+coverage.txt
+
+# Go workspace / local env
+go.work
+go.work.sum
+.env
+.env.*
+
+# IDE and OS files
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
