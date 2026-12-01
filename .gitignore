@@ -1,0 +1,46 @@
+# Build outputs and compiled binaries
+target/
+build/
+bin/
+dist/
+*.class
+*.jar
+*.war
+*.exe
+*.test
+*.out
+Golang/server
+
+# Maven wrapper jar (mvnw downloads if missing)
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE and editor caches
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+.apt_generated
+.factorypath
+.springBeans
+.sts4-cache
+.nb-gradle/
+nbproject/private/
+
+# OS temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# Secrets, keys, and local environment files
+.env
+.env.*
+*.pem
+*.key
+*.ppk
+*.p12
+*.pfx
