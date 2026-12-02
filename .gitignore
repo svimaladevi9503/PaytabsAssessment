@@ -9,7 +9,7 @@ dist/
 *.exe
 *.test
 *.out
-Golang/server
+Go-Transaction-Engine/server
 
 # Maven wrapper jar (mvnw downloads if missing)
 .mvn/wrapper/maven-wrapper.jar

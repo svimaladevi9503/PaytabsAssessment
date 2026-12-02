@@ -33,7 +33,7 @@ Fulfill Assessment 2 (**Assessment_Intern Golang**) of the PayTabs Internship Hi
 Request flow: `HTTP Client -> handlers (router / transaction_handler / card_handler) -> services (transaction_service / pin_service) -> storage (MemoryStore)`.
 
 ```text
-Golang/
+Go-Transaction-Engine/
 ├── cmd/
 │   └── server/
 │       └── main.go                      # HTTP server startup, seed init, graceful shutdown
@@ -79,10 +79,10 @@ If Go is not installed:
 
 ## 7. Module Setup
 
-Navigate to the `Golang/` folder and verify the module (no external dependencies or `go.sum` are required because only the Go standard library is used):
+Navigate to the `Go-Transaction-Engine/` folder and verify the module (no external dependencies or `go.sum` are required because only the Go standard library is used):
 
 ```powershell
-cd Golang
+cd Go-Transaction-Engine
 go mod verify
 ```
 
@@ -191,7 +191,7 @@ go build ./cmd/server
 
 ## 12. Testing Instructions
 
-Run the automated test suite, static analyzer, and build check from `Golang/`:
+Run the automated test suite, static analyzer, and build check from `Go-Transaction-Engine/`:
 
 ```powershell
 go test -v ./...

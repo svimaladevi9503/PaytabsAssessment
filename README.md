@@ -7,7 +7,7 @@ This repository consolidates all three technical assessments for the **PayTabs I
 | # | Assessment | Folder | Technology Stack | Current Status |
 |---|---|---|---|---|
 | 1 | **Java Banking POC** (Simplified Banking System with Two Connected Systems) | [`Java/`](./Java/) | Java 17, Spring Boot 4.0.0, Spring Security, Spring Data JPA, H2 Database, Thymeleaf, Maven Wrapper, JUnit 5 / Mockito / MockMvc | Implemented & Automated Tests Verified (20/20 passing) |
-| 2 | **Go Transaction Processing Engine** (Backend Authorization & Ledger Engine) | [`Golang/`](./Golang/) | Go 1.27.4 (Standard Library only: `net/http`, `encoding/json`, `crypto/sha256`, `crypto/subtle`, `sync`, `time`) | Implemented & Verified (`go test`, `go vet`, `go build` passing) |
+| 2 | **Go Transaction Processing Engine** (Backend Authorization & Ledger Engine) | [`Go-Transaction-Engine/`](./Go-Transaction-Engine/) | Go 1.27.4 (Standard Library only: `net/http`, `encoding/json`, `crypto/sha256`, `crypto/subtle`, `sync`, `time`) | Implemented & Verified (`go test`, `go vet`, `go build` passing) |
 | 3 | **Infrastructure & DevOps** (Linux Hardening, Nginx, Monitoring, Troubleshooting, `healthcheck.sh`, Docker) | [`Infra-DevOps/`](./Infra-DevOps/) | Ubuntu Linux, SSH, UFW, Nginx, Node Exporter, Prometheus, Grafana (bonus), Bash, Docker | Structure Ready — Implementation & Execution Evidence Pending |
 
 ## Navigation & Documentation
@@ -19,12 +19,12 @@ This repository consolidates all three technical assessments for the **PayTabs I
   - Future Enhancement Proposals (out of POC scope): [`Java/docs/future-enhancements/README.md`](./Java/docs/future-enhancements/README.md)
 
 - **Assessment 2 — Go Transaction Processing Engine**
-  - Project README (Setup, API Reference, cURL, Postman, Tests): [`Golang/README.md`](./Golang/README.md)
-  - Entrypoint: [`Golang/cmd/server/main.go`](./Golang/cmd/server/main.go)
-  - Automated Test Suite: [`Golang/tests/transaction_test.go`](./Golang/tests/transaction_test.go)
-  - Live API Testing Report: [`Golang/docs/api-testing.md`](./Golang/docs/api-testing.md)
-  - Automated Test & Build Results: [`Golang/docs/test-results.md`](./Golang/docs/test-results.md)
-  - Postman Collection: [`Golang/docs/PayTabs-Golang-Transaction-Engine.postman_collection.json`](./Golang/docs/PayTabs-Golang-Transaction-Engine.postman_collection.json)
+  - Project README (Setup, API Reference, cURL, Postman, Tests): [`Go-Transaction-Engine/README.md`](./Go-Transaction-Engine/README.md)
+  - Entrypoint: [`Go-Transaction-Engine/cmd/server/main.go`](./Go-Transaction-Engine/cmd/server/main.go)
+  - Automated Test Suite: [`Go-Transaction-Engine/tests/transaction_test.go`](./Go-Transaction-Engine/tests/transaction_test.go)
+  - Live API Testing Report: [`Go-Transaction-Engine/docs/api-testing.md`](./Go-Transaction-Engine/docs/api-testing.md)
+  - Automated Test & Build Results: [`Go-Transaction-Engine/docs/test-results.md`](./Go-Transaction-Engine/docs/test-results.md)
+  - Postman Collection: [`Go-Transaction-Engine/docs/PayTabs-Golang-Transaction-Engine.postman_collection.json`](./Go-Transaction-Engine/docs/PayTabs-Golang-Transaction-Engine.postman_collection.json)
 
 - **Assessment 3 — Infrastructure & DevOps**
   - Project README: [`Infra-DevOps/README.md`](./Infra-DevOps/README.md)
@@ -45,7 +45,7 @@ PayTabs-Internship-Assessment/
 │   ├── mvnw.cmd
 │   ├── pom.xml
 │   └── README.md
-├── Golang/
+├── Go-Transaction-Engine/
 │   ├── cmd/server/main.go
 │   ├── internal/{handlers,models,services,storage}/
 │   ├── tests/transaction_test.go
@@ -68,9 +68,9 @@ Each assessment folder is self-contained and can be verified independently:
   cd Java
   .\mvnw.cmd test
   ```
-- **Golang:**
+- **Go Transaction Engine:**
   ```powershell
-  cd Golang
+  cd Go-Transaction-Engine
   go test -v ./...
   go vet ./...
   go build ./cmd/server

@@ -1,6 +1,6 @@
 # Compiled binaries and build outputs
-server
-server.exe
+/server
+/server.exe
 *.exe
 *.exe~
 *.dll
