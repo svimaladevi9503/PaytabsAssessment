@@ -76,3 +76,4 @@ Each assessment folder is self-contained and can be verified independently:
   go build ./cmd/server
   ```
 - **Infra-DevOps:** See [`Infra-DevOps/docs/assessment-status.md`](./Infra-DevOps/docs/assessment-status.md) for pending server provisioning, script execution, and screenshot capture steps.
+# PaytabsAssessment
