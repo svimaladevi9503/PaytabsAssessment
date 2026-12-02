@@ -242,11 +242,17 @@ curl http://localhost:8080/api/card/transactions/4123456789012345
 
 Full live execution outputs and server logs are documented in [`docs/api-testing.md`](./docs/api-testing.md).
 
-## 14. Sample Demonstration Data
+## 14. Sample Demonstration Data & Synthetic Data Rules
 
-At startup, `storage.DefaultSeedCards` populates the in-memory store with synthetic, test-only demonstration cards (plaintext PINs below are hashed with SHA-256 at startup and are never persisted or logged):
+> **Synthetic Data Policy (Mandatory):**
+> All card numbers, cardholder names, test PINs, balances, and request/response payloads in this repository (including [`docs/PayTabs-Golang-Transaction-Engine.postman_collection.json`](./docs/PayTabs-Golang-Transaction-Engine.postman_collection.json) and [`docs/api-testing.md`](./docs/api-testing.md)) are **100% synthetic, test-only fixtures**:
+> - **Never use real card numbers or PII:** Do not test against or commit real PANs, real customer names, or live PINs.
+> - **Never store, log, or return plaintext PINs:** `DefaultSeedCards` hashes test PINs via SHA-256 at startup (`models.Card.PINHash` carries `json:"-"`), verification uses `crypto/subtle.ConstantTimeCompare`, and HTTP logs mask card numbers (e.g., `****2345`).
+> - **Ephemeral memory only:** All synthetic balances and transactions reside in `storage.MemoryStore` and reset whenever the server restarts.
 
-| Card Number | Cardholder | Test PIN (test-only) | Initial Balance | Status |
+At startup, `storage.DefaultSeedCards` populates the in-memory store with the following synthetic, test-only demonstration cards:
+
+| Card Number (Synthetic) | Cardholder (Synthetic) | Test PIN (test-only) | Initial Balance | Status |
 |---|---|---|---|---|
 | `4123456789012345` | John Doe | `1234` | `1000` | `ACTIVE` |
 | `4123456789019999` | Jane Smith | `5678` | `500` | `BLOCKED` |

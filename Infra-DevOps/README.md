@@ -129,7 +129,8 @@ No terminal outputs or screenshots have been captured yet. Once executed, place:
 - Command outputs and incident/architecture docs in `docs/`
 - Validation screenshots in `screenshots/`
 
-## 12. Current Status & Limitations
+## 12. Current Status & Synthetic / Sanitized Data Rules
 
 - **Pending execution:** None of the Linux/AWS/Docker tasks have been executed or captured locally yet; therefore, no task is marked complete here.
-- **Security rule:** Never commit private SSH keys (`.pem`, `.key`), AWS credentials, or unredacted sensitive account details to this repository.
+- **Synthetic & sanitized artifacts only:** Use synthetic usernames (`adminuser`, `appuser`) and placeholder addresses (`<server-public-ip>`) in documentation and configs. Before committing any outputs to `configs/`, `docs/`, or `screenshots/`, redact sensitive public IPs, host accounts, and personal identifiers.
+- **Security rule:** Never commit private SSH keys (`.pem`, `.key`, `.ppk`), AWS credentials, Grafana/Prometheus passwords, API tokens, or unredacted sensitive account details to this repository.

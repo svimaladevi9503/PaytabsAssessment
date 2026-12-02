@@ -118,17 +118,24 @@ java -version
 ./mvnw -version
 ```
 
-## 7. Setup Instructions
+## 7. Setup Instructions & Synthetic Demonstration Data
+
+> **Synthetic Data Rules (Test-Only Fixtures):**
+> All cards, cardholder names, PINs, balances, and dashboard accounts below are **synthetic, non-production POC fixtures**. Never enter, log, or commit real payment card numbers (PANs), real customer PII, or production credentials.
 
 1. Default server and database settings live in [`src/main/resources/application.properties`](./src/main/resources/application.properties):
    - Port: `8080`
-   - H2 JDBC URL: `jdbc:h2:mem:paytabsdb` (`username=sa`, empty password)
+   - H2 JDBC URL: `jdbc:h2:mem:paytabsdb` (`username=sa`, empty password — local in-memory POC only; resets on every restart)
    - H2 Console path: `/h2-console`
-2. Startup automatically seeds three synthetic demonstration cards via `DataInitializer.java`:
-   - `4123456789012345` (John Doe, initial balance `1000.00`, `ACTIVE`, supported range `4*`)
-   - `4234567890123456` (Jane Doe, initial balance `2500.00`, `ACTIVE`, supported range `4*`)
-   - `5123456789012345` (Alex Smith, initial balance `1500.00`, `ACTIVE`, unsupported routing range `5*`)
-3. Role-based dashboard accounts (`ADMIN` and `CUSTOMER`) are configured in `SecurityConfig.java`.
+2. Startup automatically seeds three **synthetic demonstration cards** via [`DataInitializer.java`](./src/main/java/com/paytabs/banking/config/DataInitializer.java) (test PINs are hashed with SHA-256 at startup):
+   - `4123456789012345` — John Doe (synthetic), test-only PIN `1234`, initial balance `1000.00`, `ACTIVE`, supported range `4*`
+   - `4234567890123456` — Jane Doe (synthetic), test-only PIN `5678`, initial balance `2500.00`, `ACTIVE`, supported range `4*`
+   - `5123456789012345` — Alex Smith (synthetic), test-only PIN `1234`, initial balance `1500.00`, `ACTIVE`, unsupported routing range `5*`
+3. Local-only **synthetic dashboard accounts** configured in [`SecurityConfig.java`](./src/main/java/com/paytabs/banking/config/SecurityConfig.java) (BCrypt-encoded at startup; intentionally omitted from [`login.html`](./src/main/resources/templates/login.html) to avoid on-screen credential disclosure):
+   - `admin` / `admin123` — `ROLE_ADMIN` (Super Admin transaction log view)
+   - `john` / `1234` — `ROLE_CUSTOMER` (mapped to synthetic card `4123456789012345` in [`DashboardController.java`](./src/main/java/com/paytabs/banking/controller/DashboardController.java))
+   - `jane` / `5678` — `ROLE_CUSTOMER` (mapped to synthetic card `4234567890123456` in [`DashboardController.java`](./src/main/java/com/paytabs/banking/controller/DashboardController.java))
+4. **Automated tests:** Unit and MockMvc tests in [`src/test/java/com/paytabs/banking/`](./src/test/java/com/paytabs/banking/) use isolated synthetic placeholders (`4000000000000001`, `synthetic-card-a`, `synthetic-pin-a`, `synthetic-admin`, `synthetic-customer`) rather than real or live account data.
 
 ## 8. Execution Commands
 

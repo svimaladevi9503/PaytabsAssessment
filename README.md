@@ -2,6 +2,13 @@
 
 This repository consolidates all three technical assessments for the **PayTabs Internship Hiring 2027** process into a single, structured repository with independent project folders, source code, documentation, and verification evidence.
 
+> **Synthetic Data & Security Notice (Mandatory):**
+> All card numbers, cardholder names, PINs, balances, transactions, and local portal credentials in this repository are **100% synthetic, test-only demonstration data**. Follow these synthetic-data rules at all times:
+> - **Never use real data:** Do not test with, paste, or commit real payment card numbers (PANs), real personal/customer PII, live banking PINs, or production passwords.
+> - **Label fixtures clearly:** Keep all sample cards, accounts, and payloads explicitly marked as synthetic / demo-only in code, READMEs, Postman collections, and test reports.
+> - **Use ephemeral local state only:** Both `Java/` (in-memory H2) and `Go-Transaction-Engine/` (`MemoryStore`) run offline in memory with no external payment gateway or persistent PII store.
+> - **No real secrets or infrastructure credentials:** Never commit `.pem`/`.key` files, AWS keys, API tokens, unredacted server IPs, or live credentials (see [`.gitignore`](./.gitignore) and [`Infra-DevOps/README.md`](./Infra-DevOps/README.md)).
+
 ## Assessments Overview
 
 | # | Assessment | Folder | Technology Stack | Current Status |
