@@ -1,0 +1,10 @@
+# EXAMPLE ONLY. Activate only after testing adminuser's public-key login
+# in a SECOND session and verifying sudo access. Keep the original session open.
+# Validate: sudo sshd -t
+# Reload:   sudo systemctl reload ssh
+PubkeyAuthentication yes
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+X11Forwarding no
+AllowUsers adminuser appuser

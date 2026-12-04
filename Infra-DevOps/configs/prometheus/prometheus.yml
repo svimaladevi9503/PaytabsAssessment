@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  - job_name: ubuntu-node
+    static_configs:
+      - targets: ["127.0.0.1:9100"]
+        labels:
+          instance: "paytabs-ubuntu"
+
+# Node Exporter's textfile collector exposes paytabs_systemd_service_active
+# from scripts/service-metrics.sh for nginx, ssh and rsyslog service state.

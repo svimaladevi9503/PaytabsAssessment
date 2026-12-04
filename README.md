@@ -15,7 +15,7 @@ This repository consolidates all three technical assessments for the **PayTabs I
 |---|---|---|---|---|
 | 1 | **Java Banking POC** (Simplified Banking System with Two Connected Systems) | [`Java/`](./Java/) | Java 17, Spring Boot 4.0.0, Spring Security, Spring Data JPA, H2 Database, Thymeleaf, Maven Wrapper, JUnit 5 / Mockito / MockMvc | Implemented & Automated Tests Verified (20/20 passing) |
 | 2 | **Go Transaction Processing Engine** (Backend Authorization & Ledger Engine) | [`Go-Transaction-Engine/`](./Go-Transaction-Engine/) | Go 1.27.4 (Standard Library only: `net/http`, `encoding/json`, `crypto/sha256`, `crypto/subtle`, `sync`, `time`) | Implemented & Verified (`go test`, `go vet`, `go build` passing) |
-| 3 | **Infrastructure & DevOps** (Linux Hardening, Nginx, Monitoring, Troubleshooting, `healthcheck.sh`, Docker) | [`Infra-DevOps/`](./Infra-DevOps/) | Ubuntu Linux, SSH, UFW, Nginx, Node Exporter, Prometheus, Grafana (bonus), Bash, Docker | Structure Ready — Implementation & Execution Evidence Pending |
+| 3 | **Infrastructure & DevOps** (Linux Hardening, Nginx, Monitoring, Troubleshooting, `healthcheck.sh`, Docker) | [`Infra-DevOps/`](./Infra-DevOps/) | Ubuntu Linux, SSH, UFW, Nginx, Node Exporter, Prometheus, Grafana (bonus), Bash, Docker | Implementation Package Prepared — Runtime Execution & Screenshots Pending |
 
 ## Navigation & Documentation
 
@@ -35,8 +35,9 @@ This repository consolidates all three technical assessments for the **PayTabs I
 
 - **Assessment 3 — Infrastructure & DevOps**
   - Project README: [`Infra-DevOps/README.md`](./Infra-DevOps/README.md)
-  - Pending Deliverables & Status Tracker: [`Infra-DevOps/docs/assessment-status.md`](./Infra-DevOps/docs/assessment-status.md)
-  - Target Directories: [`Infra-DevOps/scripts/`](./Infra-DevOps/scripts/), [`Infra-DevOps/configs/`](./Infra-DevOps/configs/), [`Infra-DevOps/screenshots/`](./Infra-DevOps/screenshots/), [`Infra-DevOps/docs/`](./Infra-DevOps/docs/)
+  - Implementation Guide & Architecture: [`Infra-DevOps/docs/implementation-guide.md`](./Infra-DevOps/docs/implementation-guide.md), [`Infra-DevOps/docs/architecture.md`](./Infra-DevOps/docs/architecture.md)
+  - Troubleshooting Exercise & Status Tracker: [`Infra-DevOps/docs/troubleshooting-exercise.md`](./Infra-DevOps/docs/troubleshooting-exercise.md), [`Infra-DevOps/docs/assessment-status.md`](./Infra-DevOps/docs/assessment-status.md)
+  - Automation & Configs: [`Infra-DevOps/scripts/`](./Infra-DevOps/scripts/), [`Infra-DevOps/configs/`](./Infra-DevOps/configs/), [`Infra-DevOps/screenshots/`](./Infra-DevOps/screenshots/)
 
 ## Repository Structure
 
